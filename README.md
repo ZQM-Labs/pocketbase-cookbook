@@ -27,14 +27,6 @@ Backend patterns for player authentication, private profiles, and server-control
 
 **Quality bar:** Every pattern should name its trust boundaries, show how to test both allowed and denied requests, state its PocketBase version assumptions, and document recovery limitations. A test harness is not proof that the target server is configured correctly until it has been run against that server.
 
-## Quickstart
-
-The live API authorization suite is opt-in and requires a disposable PocketBase instance with two synthetic accounts. Start with the local configuration guards and transport-client tests; follow the pattern README before running any live API tests. Never use production accounts or data.
-
-## Cross-service integration
-
-The companion [Stripe Cookbook](https://github.com/ZQM-Labs/stripe-cookbook) handles verified payment events and durable fulfillment. The shared design boundary for paid access is documented in [Entitlement Contract v1](docs/entitlement-contract-v1.md), with an actionable [PocketBase entitlement adapter acceptance contract](docs/entitlement-adapter-implementation.md). These documents specify identity mapping, server-only entitlement writes, idempotent monotonic projection, access-rule tests, failure recovery, and reconciliation requirements. They are design/acceptance contracts, **not** a deployed Stripe-to-PocketBase bridge.
-
 ## Who this is for
 
 Game developers operating a self-hosted PocketBase backend for players, kits, and leaderboards.
@@ -46,7 +38,11 @@ Game developers operating a self-hosted PocketBase backend for players, kits, an
 - A private administrative access path; do not expose the admin UI publicly
 - Two disposable synthetic player accounts and their profiles for the access-test harness
 
-## Patterns
+## Quickstart
+
+The live API authorization suite is opt-in and requires a disposable PocketBase instance with two synthetic accounts. Start with the local configuration guards and transport-client tests; follow the pattern README before running any live API tests. Never use production accounts or data.
+
+## Examples / Patterns
 
 ### 01 — Player authentication and private profiles (recipe + API harness)
 
@@ -67,6 +63,10 @@ Validate score submissions, prevent client edits to trusted totals, define tie a
 ### 05 — Admin and backups (planned)
 
 Private administration, database-plus-upload backup consistency, versioned upgrades, and a rehearsed clean-host restore.
+
+## Cross-service integration
+
+The companion [Stripe Cookbook](https://github.com/ZQM-Labs/stripe-cookbook) handles verified payment events and durable fulfillment. The shared design boundary for paid access is documented in [Entitlement Contract v1](docs/entitlement-contract-v1.md), with an actionable [PocketBase entitlement adapter acceptance contract](docs/entitlement-adapter-implementation.md). These documents specify identity mapping, server-only entitlement writes, idempotent monotonic projection, access-rule tests, failure recovery, and reconciliation requirements. They are design/acceptance contracts, **not** a deployed Stripe-to-PocketBase bridge.
 
 ## Repository layout
 
@@ -94,6 +94,29 @@ pocketbase-cookbook/
 └── LICENSE
 ```
 
+## Roadmap
+
+1. Add an opt-in, disposable-instance integration suite for entitlement collection rules, including denied client grants, cross-player reads/writes, and revocation behavior; do not point it at production.
+2. Build an executable kit-unlock flow using a server-verified entitlement boundary and the versioned [Entitlement Contract v1](docs/entitlement-contract-v1.md).
+3. Add leaderboard submission rules and replay/abuse tests.
+4. Add a documented backup-and-restore rehearsal for a clean host.
+
+## Validation
+
+See the workflow and test-boundary notes below. Fixture tests do not prove production authorization or fulfillment.
+
+## Coordinate reference systems and spatial semantics
+
+This repository documents backend identity, access-control, and entitlement patterns; it does not process geographic coordinates, spatial geometry, map projections, or geofences. CRS/SRID, axis order, and spatial units are therefore not applicable to the documented scope. Any future location-bearing profile or game feature must define its coordinate semantics and privacy controls separately.
+
+## Data provenance and licensing
+
+The documented authorization examples use synthetic player accounts and profiles; do not substitute real player data in fixtures. Record the origin, version, and license of any future imported game content or external dataset. Repository code is MIT-licensed; PocketBase, Node.js dependencies, and external services retain their own terms.
+
+## Performance and operational limits
+
+The current tests validate selected authorization and transport contracts; they do not benchmark PocketBase throughput, concurrent profile requests, token/session load, projector retry capacity, or database recovery. The transport client has bounded request behavior, but endpoint availability, rate limits, atomic persistence, and reconciliation are external responsibilities. No production performance or availability claim is established.
+
 ## Security
 
 - Treat every browser request as attacker-controlled.
@@ -105,13 +128,6 @@ pocketbase-cookbook/
 - Do not claim version compatibility until the recipe has been tested against that exact version.
 - The opt-in API harness refuses remote hosts by default; remote disposable instances require explicit opt-in.
 - Never run destructive or mutation-focused authorization tests against production accounts.
-
-## Roadmap
-
-1. Add an opt-in, disposable-instance integration suite for entitlement collection rules, including denied client grants, cross-player reads/writes, and revocation behavior; do not point it at production.
-2. Build an executable kit-unlock flow using a server-verified entitlement boundary and the versioned [Entitlement Contract v1](docs/entitlement-contract-v1.md).
-3. Add leaderboard submission rules and replay/abuse tests.
-4. Add a documented backup-and-restore rehearsal for a clean host.
 
 ## Relationships
 
@@ -129,23 +145,15 @@ Before wiring a paid entitlement into PocketBase, specify a stable internal play
 
 The cookbooks are **separate examples, not a turnkey integration**. The current profile harness does not prove deployed collection rules, and the Stripe adapter is not production-certified. Connect them only through an explicitly documented API/data contract and validate against disposable instances with synthetic users and orders.
 
-## Validation
+## Maintenance
 
-See the workflow and test-boundary notes below. Fixture tests do not prove production authorization or fulfillment.
-
-## Performance and operational limits
-
-The current tests validate selected authorization and transport contracts; they do not benchmark PocketBase throughput, concurrent profile requests, token/session load, projector retry capacity, or database recovery. The transport client has bounded request behavior, but endpoint availability, rate limits, atomic persistence, and reconciliation are external responsibilities. No production performance or availability claim is established.
-
+Maintained independently by ZQM Labs. The recipe test harness requires Node.js 20+. Revalidate the exact PocketBase version, collection schema/rules, auth behavior, and proxy configuration whenever the API or access model changes. Keep the trusted entitlement endpoint explicitly unimplemented until its contract is implemented and tested on a disposable PocketBase instance.
 
 ## Contributing
 
 Contributions should include the target PocketBase version, a clear authorization model, allowed and denied test cases, synthetic data, and known operational limitations. Avoid vague examples that imply a client-side check protects a server resource.
 
 Report security issues to <zqmcomputing@gmail.com> — please do not open a public issue for those.
-## Maintenance
-
-Maintained independently by ZQM Labs. The recipe test harness requires Node.js 20+. Revalidate the exact PocketBase version, collection schema/rules, auth behavior, and proxy configuration whenever the API or access model changes. Keep the trusted entitlement endpoint explicitly unimplemented until its contract is implemented and tested on a disposable PocketBase instance.
 
 ## License
 
