@@ -1,4 +1,4 @@
-# PocketBase Cookbook
+# PocketBase Cookbook — define player identity, private profiles, and entitlement boundaries
 
 <!-- ZQM-START -->
 <!-- markdownlint-disable MD033 -->
@@ -13,7 +13,11 @@
 
 A **PocketBase cookbook** for game backends: player authentication, kit unlocks, leaderboards, and administration. Patterns focus on the ZQM Labs game-backend use case rather than attempting to duplicate the general PocketBase manual. Examples use synthetic accounts and placeholder values only. Never commit real player records, tokens, credentials, or production database files.
 
-## Repository role and status
+## Purpose and scope
+
+Backend patterns for player authentication, private profiles, and server-controlled entitlement boundaries. The reference projector client does not implement the trusted PocketBase endpoint.
+
+## Status
 
 **Status:** Active, public — player-auth guidance, an opt-in API access-test harness, a server-side entitlement-projector transport client, and network-free CI tests. CI validates syntax and client contracts; it does not execute API authorization tests against a live PocketBase instance or prove the separate trusted projector endpoint exists.
 
@@ -22,6 +26,10 @@ A **PocketBase cookbook** for game backends: player authentication, kit unlocks,
 **What it contributes:** Part of the ZQM Labs game-development portfolio. It complements ZQM Computing's geospatial cookbook series by focusing on game identity, authorization, and backend operations.
 
 **Quality bar:** Every pattern should name its trust boundaries, show how to test both allowed and denied requests, state its PocketBase version assumptions, and document recovery limitations. A test harness is not proof that the target server is configured correctly until it has been run against that server.
+
+## Quickstart
+
+The live API authorization suite is opt-in and requires a disposable PocketBase instance with two synthetic accounts. Start with the local configuration guards and transport-client tests; follow the pattern README before running any live API tests. Never use production accounts or data.
 
 ## Cross-service integration
 
@@ -105,7 +113,7 @@ pocketbase-cookbook/
 3. Add leaderboard submission rules and replay/abuse tests.
 4. Add a documented backup-and-restore rehearsal for a clean host.
 
-## How this cookbook connects to the ZQM Labs stack
+## Relationships
 
 PocketBase owns **player identity and server-enforced access rules** in the reference architecture. It must not infer payment truth from browser state.
 
@@ -121,8 +129,24 @@ Before wiring a paid entitlement into PocketBase, specify a stable internal play
 
 The cookbooks are **separate examples, not a turnkey integration**. The current profile harness does not prove deployed collection rules, and the Stripe adapter is not production-certified. Connect them only through an explicitly documented API/data contract and validate against disposable instances with synthetic users and orders.
 
+## Validation
+
+See the workflow and test-boundary notes below. Fixture tests do not prove production authorization or fulfillment.
+
+## Performance and operational limits
+
+The current tests validate selected authorization and transport contracts; they do not benchmark PocketBase throughput, concurrent profile requests, token/session load, projector retry capacity, or database recovery. The transport client has bounded request behavior, but endpoint availability, rate limits, atomic persistence, and reconciliation are external responsibilities. No production performance or availability claim is established.
+
+
 ## Contributing
 
 Contributions should include the target PocketBase version, a clear authorization model, allowed and denied test cases, synthetic data, and known operational limitations. Avoid vague examples that imply a client-side check protects a server resource.
 
 Report security issues to <zqmcomputing@gmail.com> — please do not open a public issue for those.
+## Maintenance
+
+Maintained independently by ZQM Labs. The recipe test harness requires Node.js 20+. Revalidate the exact PocketBase version, collection schema/rules, auth behavior, and proxy configuration whenever the API or access model changes. Keep the trusted entitlement endpoint explicitly unimplemented until its contract is implemented and tested on a disposable PocketBase instance.
+
+## License
+
+MIT — see [LICENSE](LICENSE). PocketBase, Node.js dependencies, and external services retain their own terms.
