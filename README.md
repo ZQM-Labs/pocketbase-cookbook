@@ -94,7 +94,7 @@ pocketbase-cookbook/
 └── LICENSE
 ```
 
-## Security principles
+## Security
 
 - Treat every browser request as attacker-controlled.
 - Derive identity from authenticated server context, not submitted player IDs.
