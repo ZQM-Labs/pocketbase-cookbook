@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   access-harness-syntax:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     name: Access harness syntax (Node.js 20)
     runs-on: [self-hosted, Linux, X64, zqm-linux]
     timeout-minutes: 30
